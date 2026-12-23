@@ -72,8 +72,16 @@ export async function listItems(req, res, next) {
         : Math.min(parsedLimit, 50);
     const skip = (page - 1) * limit;
 
+    const sortParam = String(req.query.sort || 'newest').trim().toLowerCase();
+    const sortMap = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      incident: { dateOccurred: -1, createdAt: -1 },
+    };
+    const sortOption = sortMap[sortParam] || sortMap.newest;
+
     const [items, total] = await Promise.all([
-      Item.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Item.find(filter).sort(sortOption).skip(skip).limit(limit),
       Item.countDocuments(filter),
     ]);
 

@@ -1,30 +1,45 @@
+import { Link, Route, Routes } from 'react-router-dom';
+import AppShell from './components/AppShell.jsx';
+import { PortalProvider } from './context/PortalContext.jsx';
+import BrowseItems from './pages/BrowseItems.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import ItemDetails from './pages/ItemDetails.jsx';
+import ModeratorInbox from './pages/ModeratorInbox.jsx';
+import ReportItem from './pages/ReportItem.jsx';
+import SavedItems from './pages/SavedItems.jsx';
+
+function NotFoundPage() {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <h1 className="text-xl font-bold text-slate-900">Page Not Found</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        The page you requested does not exist.
+      </p>
+      <Link
+        to="/"
+        className="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+      >
+        Go to Dashboard
+      </Link>
+    </div>
+  );
+}
+
 function App() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <span className="text-lg font-semibold tracking-tight text-slate-900">
-            CampusFind
-          </span>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-            Phase 1 Scaffold
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">
-            CampusFind — Lost &amp; Found Portal
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Frontend scaffold with React, Vite, and Tailwind CSS is ready. Pages and API
-            integration will be added in Phase 3 after the Express + MongoDB backend is
-            completed in Phase 2.
-          </p>
-        </div>
-      </main>
-    </div>
+    <PortalProvider>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/items" element={<BrowseItems />} />
+          <Route path="/report" element={<ReportItem />} />
+          <Route path="/items/:id" element={<ItemDetails />} />
+          <Route path="/saved" element={<SavedItems />} />
+          <Route path="/moderator" element={<ModeratorInbox />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AppShell>
+    </PortalProvider>
   );
 }
 

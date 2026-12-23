@@ -1,37 +1,56 @@
-import 'dotenv/config';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import Claim from '../models/Claim.js';
 import Item from '../models/Item.js';
 
-function daysAgo(days) {
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+function daysAgo(days, hoursOffset = 0) {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() - days);
-  date.setUTCHours(10, 0, 0, 0);
+  date.setUTCHours(Math.max(0, 12 - hoursOffset), 15, 0, 0);
   return date;
 }
 
 const DEMO_ITEMS = [
   {
-    type: 'found',
-    title: 'Black Leather Wallet with Metro Card',
-    category: 'wallet',
+    type: 'lost',
+    title: 'Boat Wireless Headphones',
+    category: 'electronics',
     description:
-      'Found a slim black leather bi-fold wallet near the Central Library second-floor reading room stairs. Contains a metro transit card and a gym receipt.',
-    location: 'Central Library 2nd Floor',
-    dateOccurred: daysAgo(1),
+      'Matte black over-ear Boat Rockerz headphones left on the study table near the window in the Central Library 2nd Floor.',
+    location: 'Library, 2nd Floor',
+    dateOccurred: daysAgo(0, 2),
     imageUrl: null,
     reporterName: 'Aarav Mehta (Demo)',
     reporterEmail: 'aarav.demo@campus.example',
     status: 'open',
   },
   {
-    type: 'lost',
-    title: 'Silver MacBook USB-C Hub & Charger',
-    category: 'electronics',
+    type: 'found',
+    title: 'Student ID Card with Blue Lanyard',
+    category: 'id-card',
     description:
-      'Left my 65W white USB-C charger and grey aluminum multi-port dongle plugged in near row 4 after the Data Structures lecture.',
-    location: 'Academic Block A - Room 204',
+      'Found a college Student ID card with a blue strap near the Main Canteen billing counter. Submitted to the lost-and-found desk.',
+    location: 'Canteen Area',
+    dateOccurred: daysAgo(1),
+    imageUrl: null,
+    reporterName: 'Rohan Kulkarni (Demo)',
+    reporterEmail: 'rohan.demo@campus.example',
+    status: 'open',
+  },
+  {
+    type: 'lost',
+    title: 'Black Leather Wallet',
+    category: 'wallet',
+    description:
+      'Slim black bi-fold leather wallet misplaced near Computer Lab row 3. Contains metro transit card and a library slip.',
+    location: 'Computer Lab',
     dateOccurred: daysAgo(1),
     imageUrl: null,
     reporterName: 'Neha Verma (Demo)',
@@ -40,24 +59,24 @@ const DEMO_ITEMS = [
   },
   {
     type: 'found',
-    title: 'Blue Canvas Backpack with Notebook',
-    category: 'bag',
+    title: 'Milton Black Insulated Water Bottle',
+    category: 'other',
     description:
-      'Found an unattended navy blue canvas backpack on the corner bench outside the Main Canteen. Has a spiral notebook inside.',
-    location: 'Main Canteen Seating Area',
+      'Found a 1L matte black Milton steel water bottle near the Sports Ground pavilion benches after evening practice.',
+    location: 'Sports Ground',
     dateOccurred: daysAgo(2),
     imageUrl: null,
-    reporterName: 'Rohan Kulkarni (Demo)',
-    reporterEmail: 'rohan.demo@campus.example',
+    reporterName: 'Kabir Singh (Demo)',
+    reporterEmail: 'kabir.demo@campus.example',
     status: 'open',
   },
   {
     type: 'lost',
-    title: 'Student ID Card - CS Department',
-    category: 'id-card',
+    title: 'Black Frame Spectacles in Hard Case',
+    category: 'other',
     description:
-      'Dropped my college ID card with a blue lanyard somewhere between the Main Gate and the Computer Science Lab corridor.',
-    location: 'Main Gate to CS Lab Walkway',
+      'Misplaced thin black-rimmed eyeglasses inside a grey hard case after the morning lecture in Main Building Room 104.',
+    location: 'Main Building',
     dateOccurred: daysAgo(2),
     imageUrl: null,
     reporterName: 'Ananya Rao (Demo)',
@@ -66,23 +85,49 @@ const DEMO_ITEMS = [
   },
   {
     type: 'found',
-    title: 'Set of 3 Brass Keys on Red Keychain',
-    category: 'keys',
+    title: 'Blue Canvas Backpack',
+    category: 'bag',
     description:
-      'Picked up a keyring with three brass keys and a small red rubber tag near the Basketball Court bleachers.',
-    location: 'Sports Complex Bleachers',
+      'Found an unattended navy blue backpack near the Auditorium back exit door. Contains two spiral notebooks and a pen pouch.',
+    location: 'Auditorium',
     dateOccurred: daysAgo(3),
     imageUrl: null,
-    reporterName: 'Kabir Singh (Demo)',
-    reporterEmail: 'kabir.demo@campus.example',
+    reporterName: 'Devansh Joshi (Demo)',
+    reporterEmail: 'devansh.demo@campus.example',
     status: 'open',
   },
   {
     type: 'lost',
-    title: 'Operating Systems Textbook (Dinosaur Cover)',
+    title: 'Silver MacBook USB-C Multi-Port Hub',
+    category: 'electronics',
+    description:
+      'Left a compact grey aluminum USB-C hub and 65W charger plugged into the wall socket in Academic Block A Room 204.',
+    location: 'Academic Block A - Room 204',
+    dateOccurred: daysAgo(3),
+    imageUrl: null,
+    reporterName: 'Ishita Gupta (Demo)',
+    reporterEmail: 'ishita.demo@campus.example',
+    status: 'open',
+  },
+  {
+    type: 'found',
+    title: 'Set of 3 Brass Keys on Red Keychain',
+    category: 'keys',
+    description:
+      'Found three brass keys attached to a red rubber tag near the Sports Complex locker corridor.',
+    location: 'Sports Complex',
+    dateOccurred: daysAgo(4),
+    imageUrl: null,
+    reporterName: 'Siddharth Patel (Demo)',
+    reporterEmail: 'siddharth.demo@campus.example',
+    status: 'open',
+  },
+  {
+    type: 'lost',
+    title: 'Operating Systems Textbook',
     category: 'books',
     description:
-      'Forgot my hardcover Operating Systems Concepts book with sticky notes inside after evening study session.',
+      'Forgot my hardcover Operating Systems Concepts book with yellow sticky bookmarks in the Central Library quiet zone.',
     location: 'Central Library Quiet Zone',
     dateOccurred: daysAgo(4),
     imageUrl: null,
@@ -92,67 +137,54 @@ const DEMO_ITEMS = [
   },
   {
     type: 'found',
-    title: 'White Wireless Earbuds Charging Case',
-    category: 'electronics',
+    title: 'Android Phone in Clear Silicone Case',
+    category: 'phone',
     description:
-      'Found a white wireless earbuds case with a small scratch on the lid under seat C12 in the Main Auditorium.',
-    location: 'Main Auditorium',
-    dateOccurred: daysAgo(4),
-    imageUrl: null,
-    reporterName: 'Devansh Joshi (Demo)',
-    reporterEmail: 'devansh.demo@campus.example',
-    status: 'open',
-  },
-  {
-    type: 'lost',
-    title: 'Matte Black Insulated Water Bottle',
-    category: 'other',
-    description:
-      'Left a 1-liter matte black steel bottle with two mountain stickers near the Seminar Hall podium.',
-    location: 'Seminar Hall B',
+      'Found a dark grey Android smartphone with a slight crack on the corner of the screen protector near the Campus Bus Bay.',
+    location: 'Campus Bus Bay',
     dateOccurred: daysAgo(5),
     imageUrl: null,
-    reporterName: 'Ishita Gupta (Demo)',
-    reporterEmail: 'ishita.demo@campus.example',
+    reporterName: 'Vikram Das (Demo)',
+    reporterEmail: 'vikram.demo@campus.example',
     status: 'open',
   },
   {
     type: 'found',
-    title: 'Android Phone in Clear Silicone Case',
-    category: 'phone',
+    title: 'White Wireless Earbuds Charging Case',
+    category: 'electronics',
     description:
-      'Found a dark grey Android phone with a crack on the bottom-right screen protector near the Bus Bay bench. Turned in at security desk.',
-    location: 'Campus Bus Bay',
+      'Picked up a white TWS earbuds charging case with a tiny scratch on the lid under seat C12 in the Main Auditorium.',
+    location: 'Main Auditorium',
     dateOccurred: daysAgo(5),
-    imageUrl: null,
-    reporterName: 'Siddharth Patel (Demo)',
-    reporterEmail: 'siddharth.demo@campus.example',
-    status: 'open',
-  },
-  {
-    type: 'lost',
-    title: 'Brown Zippered Pencil Pouch & Calculator',
-    category: 'other',
-    description:
-      'Lost a brown fabric pouch containing a Casio scientific calculator and black gel pens after the Calculus quiz.',
-    location: 'Academic Block B - Room 108',
-    dateOccurred: daysAgo(6),
     imageUrl: null,
     reporterName: 'Meera Iyer (Demo)',
     reporterEmail: 'meera.demo@campus.example',
     status: 'open',
   },
   {
-    type: 'found',
-    title: 'Grey Laptop Sleeve (14-inch)',
-    category: 'bag',
+    type: 'lost',
+    title: 'Brown Zippered Pouch & Casio Calculator',
+    category: 'other',
     description:
-      'Found an empty padded grey 14-inch laptop sleeve left on a table inside the Innovation Lab.',
-    location: 'Innovation Lab',
+      'Lost a brown fabric pencil pouch containing a Casio scientific calculator and blue pens after the Calculus quiz.',
+    location: 'Academic Block B - Room 108',
+    dateOccurred: daysAgo(6),
+    imageUrl: null,
+    reporterName: 'Sanya Malhotra (Demo)',
+    reporterEmail: 'sanya.demo@campus.example',
+    status: 'open',
+  },
+  {
+    type: 'found',
+    title: 'Tan Cardholder with Library Pass',
+    category: 'wallet',
+    description:
+      'Found a tan cardholder with a campus library barcode pass near the Admin Block ATM kiosk.',
+    location: 'Admin Block ATM Kiosk',
     dateOccurred: daysAgo(7),
     imageUrl: null,
-    reporterName: 'Vikram Das (Demo)',
-    reporterEmail: 'vikram.demo@campus.example',
+    reporterName: 'Karan Malhotra (Demo)',
+    reporterEmail: 'karan.demo@campus.example',
     status: 'recovered',
   },
   {
@@ -170,11 +202,11 @@ const DEMO_ITEMS = [
   },
   {
     type: 'found',
-    title: 'Engineering Mathematics Reference Book',
-    category: 'books',
+    title: 'Grey Padded 14-inch Laptop Sleeve',
+    category: 'bag',
     description:
-      'Found a paperback Engineering Mathematics book with name initials on page 3 near the Photocopy Shop.',
-    location: 'Student Center Photocopy Shop',
+      'Found an empty padded grey laptop sleeve left on a workbench inside the Innovation Lab.',
+    location: 'Innovation Lab',
     dateOccurred: daysAgo(9),
     imageUrl: null,
     reporterName: 'Aditya Roy (Demo)',
@@ -182,30 +214,43 @@ const DEMO_ITEMS = [
     status: 'recovered',
   },
   {
-    type: 'lost',
-    title: 'Black Wired Over-Ear Headphones',
-    category: 'electronics',
+    type: 'found',
+    title: 'Engineering Mathematics Reference Book',
+    category: 'books',
     description:
-      'Left my black over-ear headphones on the digital library workstation desk during afternoon lab hours.',
-    location: 'Digital Library Lab',
+      'Found a paperback Engineering Mathematics textbook with handwritten formula notes near the Photocopy Shop.',
+    location: 'Student Center Photocopy Shop',
     dateOccurred: daysAgo(10),
     imageUrl: null,
-    reporterName: 'Sanya Malhotra (Demo)',
-    reporterEmail: 'sanya.demo@campus.example',
+    reporterName: 'Riya Deshmukh (Demo)',
+    reporterEmail: 'riya.demo@campus.example',
+    status: 'recovered',
+  },
+  {
+    type: 'lost',
+    title: 'iPhone USB-C Braided Cable & Adapter',
+    category: 'electronics',
+    description:
+      'Left a 20W white adapter and braided USB-C cable plugged in at the Seminar Hall B back row.',
+    location: 'Seminar Hall B',
+    dateOccurred: daysAgo(11),
+    imageUrl: null,
+    reporterName: 'Omkar Patil (Demo)',
+    reporterEmail: 'omkar.demo@campus.example',
     status: 'open',
   },
   {
     type: 'found',
-    title: 'Tan Cardholder with Campus Library Pass',
-    category: 'wallet',
+    title: 'Silver Keyring with Bike Key',
+    category: 'keys',
     description:
-      'Found a tan synthetic cardholder with a library barcode card near the ATM kiosk outside Admin Block.',
-    location: 'Admin Block ATM Kiosk',
-    dateOccurred: daysAgo(11),
+      'Found a silver keyring with a two-wheeler key and small compass charm near the Main Gate security booth.',
+    location: 'Main Gate',
+    dateOccurred: daysAgo(12),
     imageUrl: null,
-    reporterName: 'Karan Malhotra (Demo)',
-    reporterEmail: 'karan.demo@campus.example',
-    status: 'recovered',
+    reporterName: 'Sneha Joshi (Demo)',
+    reporterEmail: 'sneha.demo@campus.example',
+    status: 'open',
   },
 ];
 
@@ -234,15 +279,84 @@ async function seedDatabase() {
     const openFoundItems = insertedItems.filter(
       (item) => item.type === 'found' && item.status === 'open'
     );
+    const recoveredItems = insertedItems.filter(
+      (item) => item.status === 'recovered'
+    );
 
-    const demoClaims = openFoundItems.slice(0, 3).map((item, idx) => ({
-      item: item._id,
-      claimantName: `Demo Claimant ${idx + 1}`,
-      claimantEmail: `claimant${idx + 1}.demo@campus.example`,
-      message:
-        'I can describe the exact contents and identifying marks inside this item to verify ownership.',
-      status: 'pending',
-    }));
+    const demoClaims = [
+      ...(openFoundItems[0]
+        ? [
+            {
+              item: openFoundItems[0]._id,
+              claimantName: 'Harshada Pawar (Demo)',
+              claimantEmail: 'harshada.demo@campus.example',
+              message:
+                'This ID card belongs to me. My enrollment number ends in 042 and there is a small sticker on the back.',
+              status: 'pending',
+            },
+          ]
+        : []),
+      ...(openFoundItems[1]
+        ? [
+            {
+              item: openFoundItems[1]._id,
+              claimantName: 'Pranav Sawant (Demo)',
+              claimantEmail: 'pranav.demo@campus.example',
+              message:
+                'My Milton bottle has a small dent near the bottom rim and my initials written under the cap.',
+              status: 'pending',
+            },
+          ]
+        : []),
+      ...(openFoundItems[2]
+        ? [
+            {
+              item: openFoundItems[2]._id,
+              claimantName: 'Nidhi Shah (Demo)',
+              claimantEmail: 'nidhi.demo@campus.example',
+              message:
+                'The blue backpack has a red spiral notebook for DBMS and a silver pen inside the front pocket.',
+              status: 'reviewed',
+            },
+          ]
+        : []),
+      ...(openFoundItems[3]
+        ? [
+            {
+              item: openFoundItems[3]._id,
+              claimantName: 'Yashwant Rao (Demo)',
+              claimantEmail: 'yashwant.demo@campus.example',
+              message:
+                'One of the three brass keys opens a Godrej padlock and the red tag has room number 304 written on it.',
+              status: 'pending',
+            },
+          ]
+        : []),
+      ...(recoveredItems[0]
+        ? [
+            {
+              item: recoveredItems[0]._id,
+              claimantName: 'Pooja Nair (Demo)',
+              claimantEmail: 'pooja.demo@campus.example',
+              message:
+                'Verified my library barcode card inside the tan cardholder and collected it from the desk.',
+              status: 'resolved',
+            },
+          ]
+        : []),
+      ...(recoveredItems[1]
+        ? [
+            {
+              item: recoveredItems[1]._id,
+              claimantName: 'Tanvi Kapoor (Demo)',
+              claimantEmail: 'tanvi.demo@campus.example',
+              message:
+                'Confirmed the hostel key tag number C-214 and collected the key.',
+              status: 'resolved',
+            },
+          ]
+        : []),
+    ];
 
     if (demoClaims.length > 0) {
       await Claim.insertMany(demoClaims);

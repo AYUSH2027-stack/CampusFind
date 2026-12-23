@@ -1,5 +1,9 @@
 import cors from 'cors';
 import express from 'express';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import healthRoutes from './routes/healthRoutes.js';
+import itemRoutes from './routes/itemRoutes.js';
+import statsRoutes from './routes/statsRoutes.js';
 
 const app = express();
 
@@ -12,16 +16,11 @@ app.use(
 );
 app.use(express.json({ limit: '100kb' }));
 
-// Phase 1 starter health check; full routes and DB status will be wired in Phase 2.
-app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    data: {
-      status: 'ok',
-      phase: 'scaffold',
-    },
-    message: 'CampusFind server scaffold is running',
-  });
-});
+app.use('/api/v1/health', healthRoutes);
+app.use('/api/v1/stats', statsRoutes);
+app.use('/api/v1/items', itemRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
